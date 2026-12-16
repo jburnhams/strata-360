@@ -15,6 +15,7 @@ import math
 from dataclasses import dataclass, field
 
 import numpy as np
+from strata_python.search import anneal_state
 
 SCALE_ID = {"wide": 0, "medium": 1, "tight": 2}
 
@@ -541,14 +542,12 @@ def violations(segs, lib, music, st=None):
 
 # ------------------------------------------------------------------------------------------------ refinement
 def anneal(segs, cands, lib, music, st, A, rng):
-    """Seeded simulated annealing over technique swaps, candidate replacements and beat trades between neighbours."""
-    cur = list(segs)
-    cur_s = evaluate(cur, lib, music, st)["score"]
-    best, best_s = list(cur), cur_s
+    """Seeded simulated annealing over technique swaps, candidate replacements and beat trades between neighbours: the shared walk
+    (`strata_python.search.anneal_state`) with this module's moves and its exact evaluator."""
     techs = list(lib.values())
-    T0 = 0.3
-    for it in range(st.sa_iters):
-        T = T0 * (1 - it / st.sa_iters) + 1e-3
+
+    def neighbour(cur, _it, _temp):
+        """One move, or None when the move is not allowed (it still uses up the step, as it always has)."""
         i = int(rng.integers(len(cur)))
         s = cur[i]
         new = list(cur)
@@ -556,7 +555,7 @@ def anneal(segs, cands, lib, music, st, A, rng):
         if mv == 0:  # swap technique
             t = techs[int(rng.integers(len(techs)))]
             if t.id == s.tech.id or (s.cand.speech and not t.dialogue_ok) or fit(s.cand, t) is None:
-                continue
+                return None
             new[i] = Segment(s.cand, t, s.beats, s.start, s.variant_seed)
         elif mv == 1:  # replace the candidate
             c = cands[int(rng.integers(len(cands)))]
@@ -566,7 +565,7 @@ def anneal(segs, cands, lib, music, st, A, rng):
                 or (c.speech and not s.tech.dialogue_ok)
                 or fit(c, s.tech) is None
             ):
-                continue
+                return None
             new[i] = Segment(c, s.tech, s.beats, s.start, s.variant_seed)
         elif i + 1 < len(cur):  # trade a beat with the next segment
             dk = int(rng.choice([-1, 1]))
@@ -574,16 +573,19 @@ def anneal(segs, cands, lib, music, st, A, rng):
             new[i] = Segment(a.cand, a.tech, a.beats + dk, a.start, a.variant_seed)
             new[i + 1] = Segment(b.cand, b.tech, b.beats - dk, b.start + dk, b.variant_seed)
             if new[i].beats < 1 or new[i + 1].beats < 1:
-                continue
+                return None
         else:
-            continue
-        if violations(new, lib, music, st):
-            continue
-        ns = evaluate(new, lib, music, st)["score"]
-        if ns >= cur_s or rng.random() < math.exp((ns - cur_s) / T):
-            cur, cur_s = new, ns
-            if cur_s > best_s:
-                best, best_s = list(cur), cur_s
+            return None
+        return None if violations(new, lib, music, st) else new
+
+    best, _ = anneal_state(
+        list(segs),
+        neighbour,
+        lambda plan_: evaluate(plan_, lib, music, st)["score"],
+        iters=st.sa_iters,
+        t0=0.3,
+        rng=rng,
+    )
     return best
 
 
