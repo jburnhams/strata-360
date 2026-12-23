@@ -31,7 +31,6 @@ jobs:
           python-version: '3.13'
           enable-cache: true
       - name: Install ffmpeg (macOS)
-        if: runner.os == 'macOS'
         run: brew install ffmpeg
       - name: Check ffmpeg has libx265
         shell: bash

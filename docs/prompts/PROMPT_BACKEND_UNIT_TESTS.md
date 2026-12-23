@@ -12,7 +12,7 @@ You are a coding agent new to this repo. Find a coherent slice of **under-tested
    - `pytest tests/unit -n auto` (parallel), `pytest tests/unit -p randomly --randomly-seed=N` (reproduce an order)
    - `ruff check src tests`
    - `diff-cover coverage.xml --compare-branch origin/main` (coverage of just your changed lines)
-5. **GitHub Actions is the source of truth.** `unit.yml` runs the unit suite with coverage, ruff, and the web checks across Python 3.11–3.13 on Linux, macOS, and Windows (Linux and Windows block; macOS is not waited for). `integration.yml` runs the ffmpeg suites. The PR is done only when CI is green on the head commit. Code must be cross-platform: build paths with `os.path`, don't assume symlinks work (skip with a reason if they can't be created), and read AGENTS.md on `oslib.py`/`hw.py` before touching anything process- or hardware-related. macOS runs apart, in `macos.yml` (the same steps), which no merge or release waits for; a failure there is still a failure to fix.
+5. **GitHub Actions is the source of truth.** `unit.yml` runs the unit suite with coverage, ruff, and the web checks across Python 3.11–3.13 on Linux and Windows. `integration.yml` runs the ffmpeg suites. The PR is done only when CI is green on the head commit. Code must be cross-platform: build paths with `os.path`, don't assume symlinks work (skip with a reason if they can't be created), and read AGENTS.md on `oslib.py`/`hw.py` before touching anything process- or hardware-related. macOS runs apart, in `macos.yml` (the same steps), which no merge or release waits for; a failure there is still a failure to fix.
 
 ## 1. Choose the slice (data-driven, so reruns don't collide)
 
