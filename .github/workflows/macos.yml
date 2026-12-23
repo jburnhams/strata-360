@@ -1,0 +1,61 @@
+# macOS runs apart from the other tests: its runners can take hours to start, and nothing (a merge, a release) waits for this
+# workflow. A failure here is still a real failure to fix.
+name: macOS
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  integration-python:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+    env:
+      STRATA_NO_RESOURCE_LIMITS: '1'          # the machine guards are for local machines; a CI runner is a VM of its own
+      # CI VMs have no video hardware: use the software paths on every OS (the hardware paths are covered by tests/unit/test_hw.py)
+      STRATA_HWACCEL: none
+      STRATA_ENCODER: software
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.13'
+          enable-cache: true
+      - name: Install ffmpeg (macOS)
+        run: brew install ffmpeg
+      - name: Check ffmpeg has libx265
+        shell: bash
+        run: ffmpeg -hide_banner -encoders | grep -q libx265
+      - run: uv sync --locked
+      - uses: ./.github/actions/torch-cpu
+      - name: Integration tests (synthetic clip built with ffmpeg; no footage or models needed)
+        run: uv run --no-sync pytest tests/integration -n auto --durations=10
+
+  unit-python:
+    env:
+      STRATA_NO_RESOURCE_LIMITS: '1'          # the machine guards are for local machines; a CI runner is a VM of its own
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+        python-version: ['3.13']
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: ./.github/actions/torch-cpu
+      - name: Unit tests with coverage (unit suite only)
+        run: uv run --no-sync pytest tests/unit --cov --cov-report=term --cov-report=xml
