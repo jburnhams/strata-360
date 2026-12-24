@@ -84,8 +84,8 @@ describe('ScriptDraftPanel', () => {
 
   it('lists the clips left out', async () => {
     mockGet('/api/script2', makeScript2State({ draft: makeScriptDraft({ skipped: [{ clip: '0001', why: 'indoors, no speech' }] }) }))
-    setup(<ScriptDraftPanel folder="/data" />)
-    expect(await screen.findByText('1 clip(s) left out')).toBeInTheDocument(); expect(screen.getByText(/indoors, no speech/)).toBeInTheDocument()
+    const { user } = setup(<ScriptDraftPanel folder="/data" />)
+    await user.click(await screen.findByRole('button', { name: '1 clip(s) left out' })); expect(screen.getByText(/indoors, no speech/)).toBeInTheDocument()
   })
 
   it('shows progress while a draft is being written and an error when it failed', async () => {
@@ -120,7 +120,7 @@ describe('ScriptDraftPanel narration pins', () => {
   it('shows pinned wording in green and never-say wording in red', async () => {
     withDraft({ vo: [{ id: 'v1', text: 'Sunday afternoon', mode: 'clip', clip: '0023' }], vo_never: ['It is'] })
     setup(<ScriptDraftPanel folder="/data" />)
-    await screen.findByText('A Film'); const green = screen.getAllByText('Sunday afternoon')[0]; expect(green.className).toContain('emerald'); expect(screen.getAllByText('It is')[0].className).toContain('red')
+    await screen.findByText('A Film'); const green = screen.getAllByText('Sunday afternoon')[0]; expect(green.className).toContain('primary'); expect(screen.getAllByText('It is')[0].className).toContain('danger')
   })
 
   it('pins selected narration as "say exactly this" in its clip', async () => {
