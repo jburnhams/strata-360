@@ -13,7 +13,7 @@ You are a coding agent new to this repo. Find a coherent slice of **untested fro
    Copy their style.
 3. Stack: React 19, TypeScript, Vite 7, vitest 4, Testing Library, `@testing-library/user-event`, **msw v3**, `vitest-axe`, `fast-check`. Source is in `web/src/` (`api.ts`, `usePoll.ts`, `aim.ts`, `App.tsx`, `components/*.tsx`). The app calls a FastAPI backend through the typed client in `web/src/api.ts`, using same-origin relative `/api/...` URLs.
 4. Test projects: `unit` runs in node (`tests/unit/**`, setup `utils/setup-node.ts`). `integration` runs in jsdom (`tests/integration/**`, setup `utils/setup.ts`). Commands, from `web/`: `npm ci`, `npm run test:unit`, `npm run test:integration`, `npm run test:coverage:gate` (unit + integration together, what CI gates on; floors in `web/coverage-floor.json`), `npm run test:coverage:all` (no gate), `npm run test:coverage` (unit only, informational), `npm run typecheck` (tests are typechecked too), `npm run build`.
-5. **GitHub Actions is the source of truth.** `unit.yml` runs the web typecheck, unit coverage (informational), the coverage gate over all projects, and the build. `integration.yml` runs `npm run test:integration`. Run what you can locally, but the PR is done only when CI is green on the head commit.
+5. **GitHub Actions is the source of truth.** A PR waits for one job: `.github/workflows/ci.yml` (Linux, Python 3.13), with parallel steps for the Python and web work. Add new checks as steps in it, not as new jobs: jobs queue for a runner far longer than they run. `extended.yml` runs other platforms and older Pythons; no merge or release waits for it, but a failure there is still a failure to fix. 
 
 ## 1. Choose the slice (data-driven, so reruns don't collide)
 
@@ -71,7 +71,7 @@ From `web/`: `npm ci`, `npm run typecheck`, `npm run test:unit`, `npm run test:i
 ## 6. Branch, PR, and drive CI to green
 
 - Use the branch name the environment gives you (otherwise `test/frontend-coverage-<slice>` off the latest default branch). Make small logical commits (helpers → tests per file → docs/ledger). Push with `git push -u origin <branch>`.
-- Open **one PR** (follow its PR template if the repo has one) as soon as the first meaningful commit is pushed. The PR triggers `unit.yml` and `integration.yml`. Keep it a draft until CI is green if you can.
+- Open **one PR** (follow its PR template if the repo has one) as soon as the first meaningful commit is pushed. The PR triggers `ci.yml` and `extended.yml`. Keep it a draft until CI is green if you can.
 - Loop until the **web** jobs of "Unit tests" and "Integration tests" are green on the latest head commit:
   1. Read the results with the GitHub MCP tools (`actions_list`, `actions_get`, `get_job_logs`).
   2. If red, reproduce, root-cause, push a minimal fix, repeat.

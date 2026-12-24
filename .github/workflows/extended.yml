@@ -1,0 +1,99 @@
+# Other platforms and older Pythons. Nothing (a merge, a release) waits for this workflow, so it can queue as long as it
+# likes. A failure here is still a real failure to fix.
+name: Extended
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: extended-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  platform:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+        - windows-latest
+        - macos-latest
+    env:
+      STRATA_NO_RESOURCE_LIMITS: '1'
+      STRATA_HWACCEL: none
+      STRATA_ENCODER: software
+    steps:
+    - uses: actions/checkout@v7
+    - uses: astral-sh/setup-uv@v7
+      with:
+        python-version: '3.13'
+        enable-cache: true
+    - name: Install ffmpeg (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      run: |
+        choco install ffmpeg --no-progress -y
+        if (Get-Command ffmpeg -ErrorAction SilentlyContinue) { exit 0 }
+        # The Chocolatey feed is sometimes down (504s for hours): fall back to a static GPL build (with libx265) from GitHub
+        Invoke-WebRequest https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip -OutFile "$env:RUNNER_TEMP\ffmpeg.zip"
+        Expand-Archive "$env:RUNNER_TEMP\ffmpeg.zip" -DestinationPath $env:RUNNER_TEMP
+        Add-Content $env:GITHUB_PATH "$env:RUNNER_TEMP\ffmpeg-master-latest-win64-gpl\bin"
+        exit 0
+    - name: Check ffmpeg has libx265
+      shell: bash
+      run: ffmpeg -hide_banner -encoders | grep -q libx265
+      if: runner.os != 'macOS'
+    - name: Install ffmpeg (macOS)
+      run: brew install ffmpeg
+      if: runner.os == 'macOS'
+    - name: Check ffmpeg has libx265
+      shell: bash
+      run: ffmpeg -hide_banner -encoders | grep -q libx265
+      if: runner.os == 'macOS'
+    - run: uv sync --locked
+    - uses: ./.github/actions/torch-cpu
+    - run: uv run --no-sync pytest tests/unit -n auto
+    - if: ${{ !cancelled() }}
+      run: uv run --no-sync pytest tests/integration -n auto --durations=10
+  older-python:
+    runs-on: ubuntu-latest
+    env:
+      STRATA_NO_RESOURCE_LIMITS: '1'
+      STRATA_HWACCEL: none
+      STRATA_ENCODER: software
+    steps:
+    - uses: actions/checkout@v7
+    - uses: astral-sh/setup-uv@v7
+      with:
+        python-version: '3.13'
+        enable-cache: true
+    - name: Install ffmpeg (Linux)
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ffmpeg
+    - name: Check ffmpeg has libx265
+      shell: bash
+      run: ffmpeg -hide_banner -encoders | grep -q libx265
+    - name: Python 3.11 dependencies
+      run: uv sync --locked --python 3.11
+    - uses: ./.github/actions/torch-cpu
+    - name: Python 3.11 tests
+      run: |-
+        uv run --no-sync pytest tests/unit -n auto
+        uv run --no-sync pytest tests/integration -n auto --durations=10
+    - if: ${{ !cancelled() }}
+      name: Python 3.12 dependencies
+      run: uv sync --locked --python 3.12
+    - if: ${{ !cancelled() }}
+      uses: ./.github/actions/torch-cpu
+    - if: ${{ !cancelled() }}
+      name: Python 3.12 tests
+      run: |-
+        uv run --no-sync pytest tests/unit -n auto
+        uv run --no-sync pytest tests/integration -n auto --durations=10
