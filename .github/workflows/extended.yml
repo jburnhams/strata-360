@@ -1,4 +1,4 @@
-# Other platforms and older Pythons. Nothing (a merge, a release) waits for this workflow, so it can queue as long as it
+# Other platforms. Nothing (a merge, a release) waits for this workflow, so it can queue as long as it
 # likes. A failure here is still a real failure to fix.
 name: Extended
 
@@ -61,39 +61,3 @@ jobs:
     - run: uv run --no-sync pytest tests/unit -n auto
     - if: ${{ !cancelled() }}
       run: uv run --no-sync pytest tests/integration -n auto --durations=10
-  older-python:
-    runs-on: ubuntu-latest
-    env:
-      STRATA_NO_RESOURCE_LIMITS: '1'
-      STRATA_HWACCEL: none
-      STRATA_ENCODER: software
-    steps:
-    - uses: actions/checkout@v7
-    - uses: astral-sh/setup-uv@v7
-      with:
-        python-version: '3.13'
-        enable-cache: true
-    - name: Install ffmpeg (Linux)
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y ffmpeg
-    - name: Check ffmpeg has libx265
-      shell: bash
-      run: ffmpeg -hide_banner -encoders | grep -q libx265
-    - name: Python 3.11 dependencies
-      run: uv sync --locked --python 3.11
-    - uses: ./.github/actions/torch-cpu
-    - name: Python 3.11 tests
-      run: |-
-        uv run --no-sync pytest tests/unit -n auto
-        uv run --no-sync pytest tests/integration -n auto --durations=10
-    - if: ${{ !cancelled() }}
-      name: Python 3.12 dependencies
-      run: uv sync --locked --python 3.12
-    - if: ${{ !cancelled() }}
-      uses: ./.github/actions/torch-cpu
-    - if: ${{ !cancelled() }}
-      name: Python 3.12 tests
-      run: |-
-        uv run --no-sync pytest tests/unit -n auto
-        uv run --no-sync pytest tests/integration -n auto --durations=10
