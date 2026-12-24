@@ -5,14 +5,14 @@
 # numpy is installed by the script and deliberately not listed here.
 scipy==1.16.3
 opencv-python==4.12.0.88
-pillow==12.3.0          # the race overlay: text (FreeType) and map tiles (overlay/)
+pillow==13.0.0          # the race overlay: text (FreeType) and map tiles (overlay/)
 torch==2.9.1
 torchaudio==2.9.1
 faster-whisper==1.2.1
 av==19.0.1              # also used directly: osv/recover.py decodes AAC frames to split audio runs (faster-whisper depends on it too)
 ctranslate2==4.8.2
 onnxruntime==1.23.2
-transformers==4.57.3
+transformers==5.22.2
 tokenizers==0.22.1
 sentencepiece==0.2.2
 sacremoses==0.2.0
@@ -21,7 +21,7 @@ scikit-image==0.26.0
 pyyaml==6.0.3
 loguru==0.7.3
 appdirs==1.4.4
-packaging==23.2
+packaging==26.3
 fastapi
 uvicorn
 mcp>=2,<3               # the read-only agent tools (server/mcp_tools.py): /mcp on the server and `strata360 mcp`; optional: without it the server just has no /mcp
@@ -32,4 +32,5 @@ typeguard<5
 spandrel==0.4.2       # loads the upscaling models (edit/upscale.py); optional: only an upscaled render needs it
 einops                # (needed by some spandrel architectures)
 numba                 # compiles the seam solver (render/seam.py solve_dp); optional: without it the numpy version is used (72 ms instead of 2 ms a frame)
+strata-python>=1.0.9,<2     # the shared annealing loop (strata_python.search) the edit optimiser runs on; the gate is a dev tool, this is a runtime import
 strata-models-client @ git+https://github.com/jburnhams/strata-models#subdirectory=client   # Whisper through strata-models (the GPU owner on omarchy) when it runs; standard library only

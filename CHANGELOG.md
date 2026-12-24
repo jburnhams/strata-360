@@ -2,6 +2,32 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-24: one CI job per PR
+
+- `.github/workflows/ci.yml`: one Linux job with parallel steps replaces the separate jobs a PR waited for.
+- `.github/workflows/extended.yml`: other platforms and older Pythons, which nothing waits for.
+
+## 2026-12-23
+
+**macOS CI runs in its own workflow, so nothing waits for it**
+Asked: still see real macOS failures, without waiting for runners that are slow to start.
+
+- **new** `.github/workflows/macos.yml`: the macOS jobs, moved as they were.
+- The other workflows no longer have macOS in their matrices; docs that describe CI say so.
+
+## 2026-12-16
+
+**The edit optimiser's annealing loop is the shared one (branch `claude/use-shared-anneal`)**
+strata-python 1.0.9 has `strata_python.search.anneal_state`, the loop other apps now use; the optimiser's moves (swap a technique, replace a candidate, trade a beat) and its exact evaluator stay here.
+- `src/strata360/edit/optimise.py`: `anneal` builds the neighbour move and calls `anneal_state`. Plans are identical for the same seed: checked segment by segment on three seeds with 1200 annealing iterations before the change, and pinned now in `test_annealing_plans_are_pinned`.
+- `requirements.txt`: strata-python, a runtime import now. `uv.lock`: strata-python at main.
+
+## 2026-11-25
+
+**strata-models-client at strata-models main: normal jobs go through the bulk endpoint (branch `claude/models-bulk`)**
+strata-models now takes a normal or low priority job only on its bulk endpoint; the client at its newest commit sends them there, so the remote Whisper calls (normal priority) keep working after the service restarts.
+- `uv.lock`: `strata-models-client` moved to strata-models 1ea290a. strata-python is left where it was.
+
 ## 2026-11-09
 
 **Move the Python side to uv, ruff, pyright and the shared strata-python gate (branch `claude/project-thread-iw7199`)**
