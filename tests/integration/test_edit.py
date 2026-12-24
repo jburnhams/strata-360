@@ -259,3 +259,15 @@ if __name__ == "__main__":
             print(f"FAIL {f.__name__}: {e!r}"[:400])
     print(f"{len(fns) - fails}/{len(fns)} passed")
     sys.exit(1 if fails else 0)
+
+
+def test_annealing_plans_are_pinned():
+    """The annealing loop is shared code (strata_python.search.anneal_state): these plans, made with it, are the ones the optimiser's own
+    loop made before it moved there, so a change to the shared walk that alters plans fails here and not silently in an edit."""
+    import hashlib
+
+    want = ["a93534abc36681c5", "c15c447aca792d5e", "e051a7cf7ccef3f7"]
+    for seed, digest in zip((1, 2, 3), want, strict=True):
+        p = O.plan(cands(), LIB, music(), O.Settings(seed=seed, sa_iters=1200))
+        sig = json.dumps([[s.cand.id, s.tech.id, s.beats, s.start] for s in p], separators=(",", ":"))
+        assert hashlib.sha256(sig.encode()).hexdigest()[:16] == digest, seed
