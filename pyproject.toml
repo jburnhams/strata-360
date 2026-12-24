@@ -7,7 +7,7 @@ name = "strata-360"
 version = "0.1.0"
 description = "Processes 360-degree video: stitching, reframing, enhancement, transcription and a review web app"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 # The LIGHT dependencies: what the unit and integration suites and the server skeleton need. The full machine environment (torch, faster-whisper, transformers, the detector models;
 # exact pins, a macOS numpy build, a ROCm torch on AMD) is still requirements.txt / requirements-vision.txt / requirements-cv.txt and scripts/setup_env.*: it is deliberately
 # not in the lock, because the right build depends on the machine. Dependabot keeps those files current through its pip ecosystem.
@@ -81,7 +81,7 @@ fail_under = 74
 
 [tool.ruff]
 line-length = 120
-target-version = "py311"
+target-version = "py313"
 extend-exclude = ["web", "spike", "docs"]
 
 [tool.ruff.lint]
@@ -113,7 +113,7 @@ ignore = [
 
 [tool.pyright]
 include = ["src"]
-pythonVersion = "3.11"
+pythonVersion = "3.13"
 typeCheckingMode = "basic"
 # Ratchet: files listed here are checked strictly; the rest (typed in follow-up PRs) in basic mode. Add a file when it is fully annotated; never remove one.
 strict = ["src/strata360/__init__.py"]
