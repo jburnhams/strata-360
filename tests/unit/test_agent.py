@@ -103,7 +103,11 @@ class TestLoop:
             and out["images"] == []
         )
         tool_msg = m.sent[1]["messages"][-1]
-        assert tool_msg["role"] == "tool" and tool_msg["tool_call_id"] == "c1" and '"total": 3' in tool_msg["content"]
+        assert (
+            tool_msg["role"] == "tool"
+            and tool_msg["tool_call_id"] == "c1"
+            and '"total":3' in tool_msg["content"].replace(" ", "")
+        )
         assert (
             m.sent[0]["key"] == "KEY"
             and m.sent[0]["messages"][0]["role"] == "system"

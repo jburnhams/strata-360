@@ -25,7 +25,7 @@ describe('MusicPanel', () => {
     expect(await screen.findByText('My song.mp3')).toBeInTheDocument()
     expect(screen.queryByText('Upload a track')).not.toBeInTheDocument()
     expect(screen.getByLabelText('Music track')).toHaveAttribute('src', expect.stringContaining('/api/music/audio?'))
-    const wave = screen.getByRole('slider', { name: /Waveform of the track/ }); expect(wave).toBeInTheDocument()
+    const wave = screen.getByRole('slider', { name: 'Waveform of the track' }); expect(wave).toBeInTheDocument()
     expect(screen.getByAltText(/Spectrogram/)).toHaveAttribute('src', expect.stringContaining('/api/music/spectrogram?'))
     expect(wave).toHaveAttribute('aria-valuetext', expect.stringContaining('0:00'))                                                         // the playhead starts at the beginning
     expect(screen.getAllByText(/First downbeat|bar at/i).length).toBeGreaterThan(0)                             // bar lines at 1, 3, 5, 7, 9 s are listed for screen readers

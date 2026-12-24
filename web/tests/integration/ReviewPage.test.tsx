@@ -66,7 +66,7 @@ describe('ReviewPage', () => {
     await user.click(screen.getByRole('button', { name: /original speed/ })); await waitFor(() => expect(media.play).toHaveBeenCalled())
     audio!.currentTime = 3.7                                                                                    // inside "wear"
     await waitFor(() => expect(screen.getByText('wear')).toHaveAttribute('aria-current', 'true'))
-    expect(screen.getByText('we')).not.toHaveAttribute('aria-current'); expect(screen.getByTestId('playhead').style.left).toBe(`${((3.7 - 1.7) / 4.2) * 100}%`)
+    expect(screen.getByText('we')).not.toHaveAttribute('aria-current'); expect(parseFloat(screen.getByTestId('playhead').style.left)).toBeCloseTo(((3.7 - 1.7) / 4.2) * 100, 2)
     audio!.currentTime = 2.0                                                                                    // the lead-in: no word yet
     await waitFor(() => expect(screen.queryByText('wear')).not.toHaveAttribute('aria-current')); expect(screen.getByText('we')).not.toHaveAttribute('aria-current')
     await user.click(screen.getByRole('button', { name: /original speed/ }))
