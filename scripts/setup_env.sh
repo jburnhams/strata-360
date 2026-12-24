@@ -9,7 +9,7 @@ WITH_CV=0; DFN=1; MODELS=0
 for a in "$@"; do case "$a" in --with-cv) WITH_CV=1;; --no-dfn) DFN=0;; --fetch-models) MODELS=1;; *) echo "unknown option $a"; exit 2;; esac; done
 say() { printf '\n==> %s\n' "$*"; }
 command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { echo "ffmpeg/ffprobe not found: brew install ffmpeg exiftool"; exit 1; }
-"$PYTHON" -c 'import sys; assert sys.version_info[:2] >= (3, 11), "Python 3.11+ required (tested on 3.13)"'
+"$PYTHON" -c 'import sys; assert sys.version_info[:2] >= (3, 13), "Python 3.13+ required"'
 say "virtual environment: $VENV"
 "$PYTHON" -m venv "$VENV"
 "$VENV/bin/pip" install --upgrade pip >/dev/null

@@ -18,6 +18,6 @@
 - 20–100 clips per race, each roughly 5 s to a few minutes (the sample is 4.8 s). Assume total raw footage is under about 2 hours per race.
 - The DJI sample is 3840×3840 HEVC 10-bit ×2 lenses at about 50 fps, roughly 170 Mbit/s. A race's raw footage can be tens of GB.
 - Output: 4K UHD, at the source frame rate.
-- Target hardware: Apple Silicon Mac, Python 3.11+, ffmpeg, exiftool available via Homebrew.
+- Target hardware: Apple Silicon Mac, Python 3.13+, ffmpeg, exiftool available via Homebrew.
 
 ---
