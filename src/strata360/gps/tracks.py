@@ -688,7 +688,7 @@ def divergences(rd, threshold_m=50.0, top=10, step_m=10.0, join_m=150.0):
     key = (cur, os.path.getmtime(cur), tuple((e["file"], os.path.getmtime(e["file"])) for e in rts), threshold_m, top)
     if key in _DIV:
         return _DIV[key]
-    from scipy.spatial import cKDTree
+    from scipy.spatial import KDTree
 
     run = read(cur)
     ok = np.isfinite(run["lat"]) & np.isfinite(run["lon"]) & np.isfinite(run["t"])
@@ -710,7 +710,7 @@ def divergences(rd, threshold_m=50.0, top=10, step_m=10.0, join_m=150.0):
             hdg.append(_heading(f, 2))
     if not pts:
         return []
-    tree = cKDTree(np.vstack(pts))
+    tree = KDTree(np.vstack(pts))
     rh = np.concatenate(hdg)
     P = xy(lat, lon)
     s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
@@ -784,7 +784,7 @@ def route_order(rd, step_m=10.0, reach_m=150.0):
     key = (cur, os.path.getmtime(cur), tuple((e["file"], os.path.getmtime(e["file"])) for e in rts), step_m)
     if key in _ORDER:
         return _ORDER[key]
-    from scipy.spatial import cKDTree
+    from scipy.spatial import KDTree
 
     run = read(cur)
     ok = np.isfinite(run["lat"]) & np.isfinite(run["lon"])
@@ -802,7 +802,7 @@ def route_order(rd, step_m=10.0, reach_m=150.0):
     if len(u) < 2:
         return [], []
     Q = np.column_stack([np.interp(u, s, P[:, 0]), np.interp(u, s, P[:, 1])])
-    tree = cKDTree(Q)
+    tree = KDTree(Q)
     found = []
     for e in rts:
         r = read(e["file"])
@@ -824,7 +824,7 @@ def route_order(rd, step_m=10.0, reach_m=150.0):
                 lo, hi = (c, min(len(Q), c + span)) if sign > 0 else (max(0, c - span), c + 1)
                 if hi - lo < 2:
                     continue
-                dd, ix = cKDTree(Q[lo:hi]).query(S)
+                dd, ix = KDTree(Q[lo:hi]).query(S)
                 cost = float(np.mean(np.minimum(dd, 300.0)))
                 if best is None or cost < best[0]:
                     best = (cost, lo, ix, sign)
@@ -889,7 +889,7 @@ def checkpoint_stops(rd, radius_m=ZONE_M, window_s=15.0):
     cur = current_path(rd)
     if not marks or not cur:
         return {}
-    from scipy.spatial import cKDTree
+    from scipy.spatial import KDTree
 
     run = read(cur)
     ok = np.isfinite(run["lat"]) & np.isfinite(run["lon"]) & np.isfinite(run["t"])
@@ -901,7 +901,7 @@ def checkpoint_stops(rd, radius_m=ZONE_M, window_s=15.0):
     ky = 110540.0
     P = np.column_stack([(lon - 5.0) * kx, (lat - lat0) * ky])
     cum = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))])
-    tree = cKDTree(P)
+    tree = KDTree(P)
     km = {o["id"]: o for o in order}
     out = {}
     for c in marks:
@@ -1123,7 +1123,7 @@ def stage_progress(rd, on_route_m=50.0, every_s=5.0):
     sched = stage_schedule(rd)
     if not order or not cur or not sched:
         return {}
-    from scipy.spatial import cKDTree
+    from scipy.spatial import KDTree
 
     run = read(cur)
     ok = np.isfinite(run["lat"]) & np.isfinite(run["lon"]) & np.isfinite(run["t"])
@@ -1154,7 +1154,7 @@ def stage_progress(rd, on_route_m=50.0, every_s=5.0):
             out[name] = dict(route_m=float(s[-1]), t=np.array([]), prog=np.array([]))
             continue  # a stage the run never got to still has its length (for the total of the routes)
         sel = sel[:: max(1, int(every_s / max(1e-9, float(np.median(np.diff(t[sel]))) or 1.0)))]
-        d, nn = cKDTree(F).query(P[sel])
+        d, nn = KDTree(F).query(P[sel])
         prog = np.where(d <= on_route_m, u[nn], np.nan)
         last = 0.0
         prog = prog.copy()
