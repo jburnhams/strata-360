@@ -21,7 +21,7 @@ dependencies = [
     "fastapi",
     "uvicorn",
     "av>=14",                   # PyAV: osv/recover.py checks each AAC frame it cuts by decoding it
-    "strata-python",            # the strata-check gate (and, later, the shared server code)
+    "strata-python[images]",    # the strata-check gate (and, later, the shared server code)
     "strata-models-client",     # Whisper through strata-models (the GPU owner) when it runs; standard library only
     "tzdata; sys_platform == 'win32'",
 ]

@@ -2,6 +2,12 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-27
+
+**Display P3 and Adobe RGB photos keep their colours**
+- `photos.py`, `analysis/photo_analysis.py`: photos are read with strata-python's shared reader, in sRGB; a converted HEIC no longer comes out dull. Photo thumbnails are made again under a new name. `.converted.jpg` copies made earlier are not redone.
+- `requirements.txt`, `pyproject.toml`, `uv.lock`: `strata-python[images]` 1.7.4 or later. Existing machine environments need `pip install -r requirements.txt` before running this.
+
 ## 2026-12-24: Python 3.13 or later
 
 - `requires-python`, `uv.lock` and the lint and type-check targets now say 3.13, the version CI and the deployments already run.

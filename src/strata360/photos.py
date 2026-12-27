@@ -84,8 +84,11 @@ def convert_heic(path):
 
         pillow_heif.register_heif_opener()
         from PIL import Image
+        from strata_python import images
 
-        im = Image.open(path)
+        im = images.to_srgb(
+            Image.open(path)
+        )  # iPhone HEICs are Display P3, and the JPEG written here carries no profile
         im.save(out, "JPEG", quality=92, exif=im.getexif())
         return out
     except ImportError:
@@ -329,18 +332,19 @@ def remove(rd, pid):
 
 def thumb(rd, pid, width=480):
     """Path of a JPEG copy of the photo up to `width` px wide (turned the right way up; any format in, JPEG out), made when first asked for. None for an unknown photo."""
-    from PIL import Image, ImageOps
+    from PIL import Image
+    from strata_python import images
 
     e = next((p for p in load(rd)["photos"] if p["id"] == pid), None)
     if e is None:
         return None
     width = max(64, min(int(width), 4000))
-    out = os.path.join(rd, "photos", "thumbs", f"{pid}-{width}.jpg")
+    out = os.path.join(rd, "photos", "thumbs", f"{pid}-{width}-srgb.jpg")
     src = os.path.join(rd, e["file"])
     if os.path.exists(out) and os.path.getmtime(out) >= os.path.getmtime(src):
         return out
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    im = ImageOps.exif_transpose(Image.open(src))
+    im = images.open_upright(src)  # upright and in sRGB
     im.thumbnail((width, width * 3))
     if im.mode in ("RGBA", "LA", "P"):
         bg = Image.new("RGB", im.size, (255, 255, 255))
