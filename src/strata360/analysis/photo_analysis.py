@@ -81,9 +81,10 @@ def save_doc(rd, doc):
 
 def read_bgr(path, px=WORK_PX):
     """The photo as a BGR uint8 array, turned the right way up and at most `px` on its longest side."""
-    from PIL import Image, ImageOps
+    from PIL import Image
+    from strata_python import images
 
-    im = ImageOps.exif_transpose(Image.open(path))
+    im = images.open_upright(path)  # upright and in sRGB
     im.thumbnail((px, px))
     if im.mode in ("RGBA", "LA", "P"):
         bg = Image.new("RGB", im.size, (255, 255, 255))
