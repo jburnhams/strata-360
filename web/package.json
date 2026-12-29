@@ -36,7 +36,7 @@
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "^5.0.1",
     "jsdom": "31.2.0",
-    "leaflet-node": "^3.0.2",
+    "leaflet-node": "^5.0.0",
     "msw": "^3.0.13",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
