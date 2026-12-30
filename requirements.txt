@@ -10,7 +10,7 @@ torch==2.16.0
 torchaudio==2.11.1
 faster-whisper==1.2.1
 av==19.1.0              # also used directly: osv/recover.py decodes AAC frames to split audio runs (faster-whisper depends on it too)
-ctranslate2==4.9.4
+ctranslate2==4.9.5
 onnxruntime==1.32.0
 transformers==5.27.1
 tokenizers==0.22.1
